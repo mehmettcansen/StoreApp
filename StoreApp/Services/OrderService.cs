@@ -1,0 +1,35 @@
+﻿using StoreApp.Entities.Models;
+using StoreApp.Repositories.Contracts;
+using StoreApp.Services.Contracts;
+
+namespace StoreApp.Services
+{
+    public class OrderService : IOrderService
+    {
+        private readonly IRepositoryManager _manager;
+
+        public OrderService(IRepositoryManager manager)
+        {
+            _manager = manager;
+        }
+        public IQueryable<Order> Orders => _manager.Order.Orders;
+
+        public int NumberOfInProcess => _manager.Order.NumberOfInProcess;
+
+        public void Complete(int id)
+        {
+            _manager.Order.Complete(id);
+            _manager.Save();
+        }
+
+        public Order? GetOneOrder(int id)
+        {
+            return _manager.Order.GetOneOrder(id);
+        }
+
+        public void SaveOrder(Order order)
+        {
+            _manager.Order.SaveOrder(order);
+        }
+    }
+}

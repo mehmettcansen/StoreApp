@@ -1,0 +1,180 @@
+@model TechnicalServiceApp.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+            <small class="text-muted">Son güncellenme: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</small>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Toplam Talepler</h6>
+                        <h3>@Model.TotalServiceRequests</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-ticket-alt fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Bekleyen</h6>
+                        <h3>@Model.PendingRequests</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Devam Eden</h6>
+                        <h3>@Model.InProgressRequests</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-cog fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Tamamlanan</h6>
+                        <h3>@Model.CompletedRequests</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Critical Alert -->
+@if (Model.CriticalRequests > 0)
+{
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="alert alert-danger">
+                <h5><i class="fas fa-exclamation-triangle"></i> KRİTİK DURUM UYARISI</h5>
+                <p><strong>@Model.CriticalRequests</strong> adet kritik servis talebi mevcut!</p>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- User Statistics -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-users"></i> Kullanıcı İstatistikleri</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-3">
+                        <h4 class="text-primary">@Model.TotalUsers</h4>
+                        <small>Toplam</small>
+                    </div>
+                    <div class="col-3">
+                        <h4 class="text-success">@Model.TotalCustomers</h4>
+                        <small>Müşteri</small>
+                    </div>
+                    <div class="col-3">
+                        <h4 class="text-info">@Model.TotalServicePersonnel</h4>
+                        <small>Teknisyen</small>
+                    </div>
+                    <div class="col-3">
+                        <h4 class="text-warning">@Model.TotalOperators</h4>
+                        <small>Operatör</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-bar"></i> Performans</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-4">
+                        <h4 class="text-success">%@Model.CompletionRate.ToString("0")</h4>
+                        <small>Tamamlanma</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="text-warning">%@Model.PendingRate.ToString("0")</h4>
+                        <small>Bekleyen</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="text-info">@Model.RequestsThisMonth</h4>
+                        <small>Bu Ay</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-tools"></i> Hızlı İşlemler</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <a asp-controller="ServiceRequest" asp-action="Index" class="btn btn-primary w-100">
+                            <i class="fas fa-list"></i><br>Tüm Talepler
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a asp-controller="ServiceRequest" asp-action="Create" class="btn btn-success w-100">
+                            <i class="fas fa-plus"></i><br>Yeni Talep
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a asp-controller="AiTest" asp-action="Index" class="btn btn-info w-100">
+                            <i class="fas fa-robot"></i><br>AI Test
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a asp-area="Admin" asp-controller="User" asp-action="Index" class="btn btn-warning w-100">
+                            <i class="fas fa-users"></i><br>Kullanıcılar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

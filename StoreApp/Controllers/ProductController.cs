@@ -1,0 +1,52 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using StoreApp.Entities;
+using StoreApp.Entities.RequestParameters;
+using StoreApp.Models;
+using StoreApp.Repositories;
+using StoreApp.Repositories.Contracts;
+using StoreApp.Services.Contracts;
+
+namespace StoreApp.Controllers
+{
+    public class ProductController : Controller
+    {
+        private readonly IServiceManager _manager;
+        public ProductController(IServiceManager manager)
+        {
+            _manager = manager;
+        }
+
+        public IActionResult Index(ProductRequestParameters p)
+        {
+            var products = _manager.ProductService.GetAllProductsWithDetails(p);
+            var pagination = new Pagination()
+            {
+                CurrentPage = p.PageNumber,
+                ItemsPerPage = p.PageSize,
+                TotalItems = _manager.ProductService.GetAllProducts(false).Count()
+            };
+
+            return View(new ProductListViewModel()
+            {
+                Products = products,
+                Pagination = pagination
+            });
+        }
+
+        public IActionResult Get([FromRoute(Name ="id")] int id)
+        {
+            var model = _manager.ProductService.GetOneProduct(id, false);
+            return View(model);
+        }
+
+
+   
+
+    }
+}
+
+
+
+

@@ -1,0 +1,13 @@
+﻿@model IEnumerable<IdentityRole>
+
+<div class="text-center" >
+    <div class="display-6">Roles</div>
+</div>
+
+<ul>
+    @foreach(var role in Model){
+        <li class="list-group-item">@role.Name</li>
+    }
+</ul>
+
+

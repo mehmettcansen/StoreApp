@@ -1,0 +1,181 @@
+﻿@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="jumbotron bg-primary text-white p-5 rounded mb-4">
+            <h1 class="display-4">
+                <i class="fas fa-tools"></i> Teknik Servis Yönetim Sistemi
+            </h1>
+            <p class="lead">AI destekli modern servis talep yönetimi platformu</p>
+            @if (!User.Identity.IsAuthenticated)
+            {
+                <hr class="my-4">
+                <p>Servis taleplerini kolayca oluşturun, takip edin ve AI desteğiyle hızlı çözümler alın.</p>
+                <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Register" role="button">
+                    <i class="fas fa-user-plus"></i> Hemen Başlayın
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+@if (User.Identity.IsAuthenticated)
+{
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-plus-circle fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Yeni Talep Oluştur</h5>
+                    <p class="card-text">AI destekli analiz ile hızlı talep oluşturma</p>
+                    <a href="@Url.Action("Create", "ServiceRequest")" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Talep Oluştur
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-list fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Taleplerim</h5>
+                    <p class="card-text">Mevcut servis taleplerini görüntüle ve takip et</p>
+                    <a href="@Url.Action("Index", "ServiceRequest")" class="btn btn-primary">
+                        <i class="fas fa-eye"></i> Talepleri Görüntüle
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-user fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">Profil</h5>
+                    <p class="card-text">Hesap bilgilerinizi düzenleyin</p>
+                    <a href="@Url.Action("Profile", "Account")" class="btn btn-info">
+                        <i class="fas fa-edit"></i> Profili Düzenle
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+    {
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <h3><i class="fas fa-chart-bar"></i> Yönetici Paneli</h3>
+                <hr />
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-tachometer-alt fa-2x mb-2"></i>
+                        <h6>Dashboard</h6>
+                        <a href="@Url.Action("Index", "Dashboard", new { area = "Admin" })" class="btn btn-light btn-sm">Görüntüle</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-users fa-2x mb-2"></i>
+                        <h6>Kullanıcılar</h6>
+                        <a href="@Url.Action("Index", "User", new { area = "Admin" })" class="btn btn-light btn-sm">Yönet</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-robot fa-2x mb-2"></i>
+                        <h6>AI Test</h6>
+                        <a href="@Url.Action("Index", "AiTest")" class="btn btn-light btn-sm">Test Et</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-danger text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                        <h6>Acil Talepler</h6>
+                        <a href="@Url.Action("AllRequests", "ServiceRequest", new { OnlyEmergency = true })" class="btn btn-light btn-sm">Görüntüle</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="row">
+        <div class="col-md-6">
+            <h3><i class="fas fa-star"></i> Özellikler</h3>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">
+                    <i class="fas fa-robot text-primary"></i> AI destekli otomatik analiz
+                </li>
+                <li class="list-group-item">
+                    <i class="fas fa-clock text-warning"></i> Hızlı öncelik belirleme
+                </li>
+                <li class="list-group-item">
+                    <i class="fas fa-lightbulb text-success"></i> Akıllı çözüm önerileri
+                </li>
+                <li class="list-group-item">
+                    <i class="fas fa-bell text-info"></i> Otomatik bildirimler
+                </li>
+                <li class="list-group-item">
+                    <i class="fas fa-chart-line text-danger"></i> Detaylı raporlama
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-6">
+            <h3><i class="fas fa-question-circle"></i> Nasıl Çalışır?</h3>
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-2">
+                            <div class="badge badge-primary rounded-pill">1</div>
+                        </div>
+                        <div class="col-10">
+                            <strong>Talep Oluştur</strong><br>
+                            Sorununuzu detaylı şekilde açıklayın
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-2">
+                            <div class="badge badge-warning rounded-pill">2</div>
+                        </div>
+                        <div class="col-10">
+                            <strong>AI Analizi</strong><br>
+                            Sistem otomatik olarak kategori ve öncelik belirler
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-2">
+                            <div class="badge badge-info rounded-pill">3</div>
+                        </div>
+                        <div class="col-10">
+                            <strong>Teknik Atama</strong><br>
+                            Uygun teknisyen otomatik olarak atanır
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-2">
+                            <div class="badge badge-success rounded-pill">4</div>
+                        </div>
+                        <div class="col-10">
+                            <strong>Çözüm</strong><br>
+                            Sorununuz hızlıca çözülür ve bilgilendirilirsiniz
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,277 @@
+@{
+    ViewData["Title"] = "AI Test Paneli";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4><i class="fas fa-robot"></i> AI Test Paneli</h4>
+                <small>Google Gemini AI entegrasyonunu test edin</small>
+            </div>
+            <div class="card-body">
+                <form id="aiTestForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="testTitle" class="form-label">Başlık</label>
+                                <input type="text" id="testTitle" class="form-control" placeholder="Örn: Bilgisayar açılmıyor" />
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="testDescription" class="form-label">Açıklama</label>
+                                <textarea id="testDescription" class="form-control" rows="4" placeholder="Sorunu detaylı şekilde açıklayın"></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="testProduct" class="form-label">Ürün/Servis (Opsiyonel)</label>
+                                <input type="text" id="testProduct" class="form-control" placeholder="Örn: Dell Bilgisayar" />
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="button" class="btn btn-primary" onclick="testAiAnalysis()">
+                                    <i class="fas fa-brain"></i> AI Analizi Başlat
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="loadSampleData()">
+                                    <i class="fas fa-flask"></i> Örnek Veri Yükle
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-header">
+                                    <h6><i class="fas fa-chart-bar"></i> AI Analiz Sonuçları</h6>
+                                </div>
+                                <div class="card-body" id="aiResults">
+                                    <div class="text-center text-muted">
+                                        <i class="fas fa-robot fa-3x mb-3"></i>
+                                        <p>AI analizi henüz yapılmadı</p>
+                                        <small>Sol taraftaki formu doldurup "AI Analizi Başlat" butonuna basın</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5><i class="fas fa-info-circle"></i> AI Sistem Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-microchip fa-2x text-primary mb-2"></i>
+                                <h6>AI Model</h6>
+                                <p class="mb-0">Google Gemini 1.5 Flash</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-tags fa-2x text-success mb-2"></i>
+                                <h6>Kategori Tahmini</h6>
+                                <p class="mb-0">Otomatik sınıflandırma</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-exclamation-triangle fa-2x text-warning mb-2"></i>
+                                <h6>Öncelik Belirleme</h6>
+                                <p class="mb-0">Akıllı önceliklendirme</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-lightbulb fa-2x text-info mb-2"></i>
+                                <h6>Çözüm Önerileri</h6>
+                                <p class="mb-0">AI destekli öneriler</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function testAiAnalysis() {
+            const title = $('#testTitle').val();
+            const description = $('#testDescription').val();
+            const product = $('#testProduct').val();
+            
+            if (!title || !description) {
+                alert('Lütfen en az başlık ve açıklama alanlarını doldurun.');
+                return;
+            }
+            
+            $('#aiResults').html(`
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Yükleniyor...</span>
+                    </div>
+                    <p class="mt-2">AI analiz yapıyor...</p>
+                    <small class="text-muted">Bu işlem birkaç saniye sürebilir</small>
+                </div>
+            `);
+            
+            $.ajax({
+                url: '@Url.Action("TestAnalysis", "AiTest")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    title: title,
+                    description: description,
+                    productService: product
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        displayAiResults(response.data);
+                    } else {
+                        $('#aiResults').html(`
+                            <div class="alert alert-danger">
+                                <h6><i class="fas fa-exclamation-triangle"></i> Hata</h6>
+                                <p>${response.error}</p>
+                            </div>
+                        `);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $('#aiResults').html(`
+                        <div class="alert alert-danger">
+                            <h6><i class="fas fa-exclamation-triangle"></i> Bağlantı Hatası</h6>
+                            <p>AI servisi şu anda erişilebilir değil. Lütfen daha sonra tekrar deneyin.</p>
+                            <small>Hata: ${error}</small>
+                        </div>
+                    `);
+                }
+            });
+        }
+        
+        function displayAiResults(data) {
+            let priorityIcon = '';
+            let priorityClass = '';
+            
+            switch(data.predictedPriority) {
+                case 'Düşük':
+                    priorityIcon = 'fas fa-chevron-down';
+                    priorityClass = 'text-success';
+                    break;
+                case 'Orta':
+                    priorityIcon = 'fas fa-minus';
+                    priorityClass = 'text-warning';
+                    break;
+                case 'Yüksek':
+                    priorityIcon = 'fas fa-chevron-up';
+                    priorityClass = 'text-danger';
+                    break;
+                case 'Kritik':
+                    priorityIcon = 'fas fa-exclamation-triangle';
+                    priorityClass = 'text-dark';
+                    break;
+            }
+            
+            let solutionsHtml = '';
+            if (data.solutionSuggestions && data.solutionSuggestions.length > 0) {
+                solutionsHtml = '<div class="mt-3"><h6><i class="fas fa-lightbulb"></i> Çözüm Önerileri:</h6><ul>';
+                data.solutionSuggestions.forEach(function(suggestion) {
+                    solutionsHtml += `<li>${suggestion}</li>`;
+                });
+                solutionsHtml += '</ul></div>';
+            }
+            
+            $('#aiResults').html(`
+                <div class="alert alert-success">
+                    <h6><i class="fas fa-check-circle"></i> Analiz Başarılı</h6>
+                </div>
+                
+                <div class="mb-3">
+                    <h6><i class="fas fa-brain"></i> AI Özeti:</h6>
+                    <p class="bg-light p-2 rounded">${data.summary}</p>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <h6><i class="fas fa-tag"></i> Kategori:</h6>
+                        <span class="badge bg-secondary">${data.predictedCategory}</span>
+                        <small class="d-block text-muted">Güven: ${data.categoryConfidence}%</small>
+                    </div>
+                    <div class="col-6">
+                        <h6><i class="${priorityIcon}"></i> Öncelik:</h6>
+                        <span class="badge bg-primary ${priorityClass}">${data.predictedPriority}</span>
+                        <small class="d-block text-muted">Güven: ${data.priorityConfidence}%</small>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <h6><i class="fas fa-clock"></i> Tahmini Süre:</h6>
+                        <p class="mb-0">${data.estimatedResolutionHours} saat</p>
+                    </div>
+                    <div class="col-6">
+                        <h6><i class="fas fa-exclamation-triangle"></i> Acil Durum:</h6>
+                        <p class="mb-0 ${data.isEmergency ? 'text-danger' : 'text-success'}">
+                            ${data.isEmergency ? 'EVET' : 'Hayır'}
+                        </p>
+                    </div>
+                </div>
+                
+                ${solutionsHtml}
+                
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle"></i> 
+                        Bu analiz Google Gemini AI tarafından yapılmıştır. Sonuçlar öneri niteliğindedir.
+                    </small>
+                </div>
+            `);
+        }
+        
+        function loadSampleData() {
+            const samples = [
+                {
+                    title: "Bilgisayar açılmıyor",
+                    description: "Sabah ofise geldiğimde bilgisayarım hiç açılmıyor. Güç tuşuna bastığımda hiçbir şey olmuyor, led ışıkları yanmıyor. Dün akşam normal şekilde kapattığımda sorun yoktu.",
+                    product: "Dell OptiPlex 7080"
+                },
+                {
+                    title: "Yazıcı kağıt sıkışması",
+                    description: "HP yazıcımızda sürekli kağıt sıkışması meydana geliyor. Kağıdı çıkardığımız halde hata vermeye devam ediyor. Ofisteki 10 kişi yazıcı kullanamıyor, acil çözüm gerekiyor.",
+                    product: "HP LaserJet Pro 404n"
+                },
+                {
+                    title: "İnternet bağlantısı yok",
+                    description: "Tüm ofiste internet bağlantısı kesildi. Modem normal çalışıyor gibi görünüyor ama hiçbir cihaz internete bağlanamıyor. İş akışımız tamamen durdu.",
+                    product: "Cisco Router"
+                },
+                {
+                    title: "Email alamıyorum",
+                    description: "Outlook üzerinden email alamıyorum. Gönderebiliyorum ama gelen kutuma hiç email gelmiyor. Diğer çalışanların emaillerinde sorun yok.",
+                    product: "Microsoft Outlook 2021"
+                }
+            ];
+            
+            const randomSample = samples[Math.floor(Math.random() * samples.length)];
+            
+            $('#testTitle').val(randomSample.title);
+            $('#testDescription').val(randomSample.description);
+            $('#testProduct').val(randomSample.product);
+        }
+    </script>
+} 
